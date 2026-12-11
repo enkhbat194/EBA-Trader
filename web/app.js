@@ -119,7 +119,8 @@ function hasConnectedMt5() {
 function navigate(target) {
   screens.forEach((screen) => screen.classList.toggle('active', screen.dataset.screen === target));
   document.querySelectorAll('.bottom-nav [data-nav]').forEach((button) => {
-    button.classList.toggle('active', button.dataset.nav === target);
+    const primaryTarget = target === 'history' ? 'positions' : target === 'research' ? 'settings' : target;
+    button.classList.toggle('active', button.dataset.nav === primaryTarget);
   });
   window.scrollTo({ top: 0, behavior: 'auto' });
   if (target === 'chart') refreshChart();

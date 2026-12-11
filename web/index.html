@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="mn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -16,21 +16,22 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">E</span><div><strong>EBA Trader</strong><small>Multi-market demo terminal</small></div></div>
+      <div class="brand"><span class="brand-mark">E</span><div><strong>EBA Trader</strong><small>Хийсвэр арилжааны систем</small></div></div>
       <button class="icon-btn" id="refreshApp" aria-label="Refresh">↻</button>
     </header>
 
     <main>
-      <section class="screen active" data-screen="home">
+      <section class="screen active" data-screen="home" data-runner-state="checking">
+        <p id="homeRunnerStatus" class="runner-status" role="status">Сервертэй холбогдож байна. Мэдээлэл хараахан баталгаажаагүй.</p>
         <div class="status-row">
           <span class="pill demo">◉ DEMO</span>
           <span class="pill neutral" id="connectionSummary">0 CONNECTIONS</span>
           <span class="pill neutral" id="botStatus">SERVER CHECK</span>
         </div>
-        <h2>Account overview</h2>
+        <h2>Дансны мэдээлэл</h2>
         <div class="metric-grid">
-          <article class="metric-card"><span>Connected capital</span><strong id="balanceValue">—</strong><small id="balanceDetail">Optional authenticated Demo accounts</small></article>
-          <article class="metric-card positive"><span>Paper P&amp;L</span><strong id="todayPnlValue">—</strong><small id="todayPnlDetail">Checking Linode paper engine</small></article>
+          <article class="metric-card"><span>Холбогдсон демо хөрөнгө</span><strong id="balanceValue">—</strong><small id="balanceDetail">Optional authenticated Demo accounts</small></article>
+          <article class="metric-card positive"><span>Хийсвэр ашиг / алдагдал</span><strong id="todayPnlValue">—</strong><small id="todayPnlDetail">Checking Linode paper engine</small></article>
           <article class="metric-card"><span>Current opportunity</span><strong id="opportunityCount">0</strong><small id="opportunityDetail">No qualified setup</small></article>
           <article class="metric-card"><span>Expected net profit</span><strong id="expectedNetValue">—</strong><small id="expectedNetDetail">Waiting for fee-aware snapshot</small></article>
         </div>
@@ -49,7 +50,7 @@
       </section>
 
       <section class="screen" data-screen="chart">
-        <div class="screen-title"><div><span class="eyebrow">Market</span><h1>Live Chart</h1></div><span class="pill demo">DEMO</span></div>
+        <div class="screen-title"><div><span class="eyebrow">Market</span><h1>Ханшийн график</h1></div><span class="pill demo">DEMO</span></div>
         <article class="chart-toolbar section-card">
           <label>Provider<select id="chartProvider"><option value="binance">Binance</option><option value="metatrader5">MetaTrader 5</option></select></label>
           <label>Symbol<select id="chartSymbol"><option value="BTCUSDT">BTCUSDT</option></select></label>
@@ -68,7 +69,7 @@
       </section>
 
       <section class="screen" data-screen="opportunities">
-        <div class="screen-title"><div><span class="eyebrow">Scanner</span><h1>Opportunities</h1></div><span class="pill demo">DEMO</span></div>
+        <div class="screen-title"><div><span class="eyebrow">Scanner</span><h1>Зах зээлийн шинжилгээ</h1></div><span class="pill demo">DEMO</span></div>
         <div class="segments"><button class="active">All</button><button>Candidates</button><button>No trade</button></div>
         <div class="opportunity-list">
           <article class="opportunity-card">
@@ -85,7 +86,8 @@
       </section>
 
       <section class="screen" data-screen="positions">
-        <div class="screen-title"><div><span class="eyebrow">Portfolio</span><h1>Positions</h1></div><span class="pill neutral">DEMO / PAPER</span></div>
+        <div class="screen-title"><div><span class="eyebrow">Portfolio</span><h1>Нээлттэй арилжаа</h1></div><span class="pill neutral">DEMO / PAPER</span></div>
+        <button class="secondary full" data-nav="history" type="button">Арилжааны түүх харах</button>
         <div class="metric-grid three"><article class="metric-card"><span>Open</span><strong id="openPositionCount">0</strong></article><article class="metric-card"><span>Unrealized</span><strong id="unrealizedValue">—</strong></article><article class="metric-card"><span>Risk state</span><strong class="positive-text">SAFE</strong></article></div>
         <div id="positionsList"><article class="empty-state"><div class="empty-icon">◎</div><h3>No visible positions</h3><p>EBA paper positions and MT5 read-only positions will appear here.</p></article></div>
         <button class="secondary full" id="closePaperPosition" disabled>CLOSE PAPER POSITION</button>
@@ -93,7 +95,8 @@
       </section>
 
       <section class="screen" data-screen="history">
-        <div class="screen-title"><div><span class="eyebrow">Ledger</span><h1>History</h1></div><span class="pill neutral" id="paperTradeCount">0 PAPER</span></div>
+        <div class="screen-title"><div><span class="eyebrow">Ledger</span><h1>Арилжааны түүх</h1></div><span class="pill neutral" id="paperTradeCount">0 PAPER</span></div>
+        <button class="secondary full" data-nav="positions" type="button">Нээлттэй арилжаа руу буцах</button>
         <div class="segments"><button class="active">All</button><button>Paper</button><button disabled>Live</button></div>
         <div id="historyList"><article class="empty-state"><div class="empty-icon">↺</div><h3>No EBA paper trades yet</h3><p>A paper trade is recorded only after the existing fee-aware candidate gate opens and later closes a virtual paired position.</p></article></div>
       </section>
@@ -145,16 +148,18 @@
           </div>
         </article>
         <p class="research-muted" id="researchUpdated">Research status not loaded yet.</p>
+        <button class="secondary full" data-nav="settings" type="button">Тохиргоо руу буцах</button>
       </section>
 
       <section class="screen" data-screen="settings">
-        <div class="screen-title"><div><span class="eyebrow">Configuration</span><h1>Connections</h1></div><button class="add-btn" id="addConnection">＋</button></div>
+        <div class="screen-title"><div><span class="eyebrow">Configuration</span><h1>Тохиргоо</h1></div><button class="add-btn" id="addConnection">＋</button></div>
         <article class="section-card environment-card">
           <span class="eyebrow">Environment</span>
           <div class="environment-toggle"><button class="active" id="demoEnvironment">DEMO</button><button id="liveEnvironment" disabled>LIVE 🔒</button></div>
           <p>Fast Momentum can use public Binance Demo market data. Authenticated Binance and MT5 connections remain Demo/read-only/paper first. Live remains locked until separate validation and approval.</p>
         </article>
         <div id="connectionList" class="connection-list"></div>
+        <article class="section-card"><h3>Нарийвчилсан судалгаа</h3><p class="muted-copy">Стратегийн туршилт, нотолгоо болон хамгаалалтын төлөв. Энэ хэсэг нь арилжааны зөвшөөрөл биш.</p><button class="secondary full" type="button" data-nav="research">Судалгааны хэсэг нээх</button></article>
         <article class="section-card risk-card">
           <div class="section-head"><div><span class="eyebrow">Global risk</span><h3>Cross-provider safety</h3></div><span class="pill positive-pill">ACTIVE</span></div>
           <div class="setting-row"><span>Binance paper capital cap</span><strong>$10,000</strong></div>
@@ -166,14 +171,12 @@
       </section>
     </main>
 
-    <nav class="bottom-nav seven" aria-label="Primary navigation">
-      <button class="active" data-nav="home"><span>⌂</span><small>Home</small></button>
-      <button data-nav="chart"><span>⌁</span><small>Chart</small></button>
-      <button data-nav="opportunities"><span>↯</span><small>Scan</small></button>
-      <button data-nav="positions"><span>▥</span><small>Positions</small></button>
-      <button data-nav="history"><span>▤</span><small>History</small></button>
-      <button data-nav="research"><span>⌬</span><small>Research</small></button>
-      <button data-nav="settings"><span>⚙</span><small>Settings</small></button>
+    <nav class="bottom-nav" aria-label="Үндсэн цэс">
+      <button class="active" data-nav="home"><span>⌂</span><small>Нүүр</small></button>
+      <button data-nav="chart"><span>⌁</span><small>График</small></button>
+      <button data-nav="opportunities"><span>↯</span><small>Шинжилгээ</small></button>
+      <button data-nav="positions"><span>▥</span><small>Арилжаа</small></button>
+      <button data-nav="settings"><span>⚙</span><small>Тохиргоо</small></button>
     </nav>
   </div>
 
