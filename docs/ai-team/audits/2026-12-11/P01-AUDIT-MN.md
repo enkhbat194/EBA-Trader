@@ -64,6 +64,11 @@
 
 Хөндлөн шалгалт: A06 таван тайланг тус тус шүүсэн; A01 нь 04/06/07-г тулгаж freshness-ийн Critical-ыг бууруулсан; A07 нь 01/06 болон 04-ийн recovery gate-ийг давхар тулгасан. A02/03 дээрх UNKNOWN Critical тэмдэглэгээг батлагдсан Critical гэж тооцоогүй. Арга зүйн зөрүү: 04/07 болон 02-ын эх тайлангийн хүрээ статик/дамжуулсан эх; автомат тест, production ажилласан гэж үзэхгүй.
 
+### Нэмэлт хоёр хөндлөн шалгалт
+- **A04 → A02/A03/A07:** 406/4,872/0 ба dataset provenance тусдаа баталгаа гэдгийг зөвшөөрсөн. A03 дээр Critical гэж батлахгүй: EBA caller, shared limiter, cache key / NO_TRADE contract л шийдвэрлэх шаардлага. A07-ийн release gate FAIL; ижил SHA-ийн smoke, restart/recovery, rollback баримт хэрэгтэй.
+- **A02 → A03/A04:** BYBE кэшийн 30 секунд нь зах зээлийн шинэ байдлын баталгаа биш; EBA advice-only, veto, NO_TRADE ба нийт quota UNKNOWN. 15 секунд болон 60 хаагдсан мөр нь цагийн дараалал, gap, duplicate эсвэл causality-г нотлохгүй.
+- **Бодитоор ирсэн peer review: 5** (A06, A01, A07, A04, A02). Тус бүрийн хариуг шалгасан. A06 нь таван specialist тайлан бүгдийг хамарсан. Энэ нь REVIEW_PROTOCOL дахь бүрэн release sign-off буюу бүх боломжит маршрутын баталгаажуулалт биш.
+
 ## 3. Хөгжүүлэлтийн мастер төлөвлөгөө (санал, хэрэгжүүлээгүй)
 
 1. **Суурь, хамгаалалт:** 04 ялгаатай freshness clock, fail-closed entry, атомар бичилт ба idempotent recovery-г ажил болгоно. 07 exact build/log/provenance ба rollback acceptance-г зэрэг бэлтгэнэ. 06 зөвхөн тусгаарласан paper/mocks нөхцөлд acceptance батална. Gate: stale/gap/replay/crash cases, no-entry/monitoring ялгаа, бодит биржийн эрхгүй орчин.
