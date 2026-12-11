@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "authority": "PROPOSED_DOCS_ONLY",
+  "owner": "Enkhbat",
+  "base_sha": "4c5724d897344a16f5277d469011f89611d55ab3",
+  "bybe_reference": "ab51d3aee3cb8b61d974d5d43b21fe1268c403e5",
+  "separate_ui_pr": 150,
+  "real_orders": false,
+  "paid_services": false,
+  "merge": false,
+  "deploy": false,
+  "independent_workers_started": 0,
+  "tasks": [
+    {
+      "id": "P00-DOCS",
+      "role": "01",
+      "status": "REVIEW",
+      "depends": [],
+      "scope": "docs/ai-team/** only",
+      "acceptance": "Committed and verified files; owner review pending"
+    },
+    {
+      "id": "P00-PILOT",
+      "role": "01",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS"
+      ],
+      "scope": "Two distinct read-only sessions; no code or costs",
+      "acceptance": "Actual session IDs, independent reports, cross-review proof",
+      "blocker": "No coding subagent tool in current chat; Codex environment not verified"
+    },
+    {
+      "id": "P01-A01",
+      "role": "01",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "02,04,06,07",
+      "acceptance": "Architecture decision and dependency map; unresolved risks; no code in P00/P01.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A02",
+      "role": "02",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "06; 04 for data provenance",
+      "acceptance": "Research evidence inventory, hypothesis design and failure analysis; no performance claim without evidence.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A03",
+      "role": "03",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "02,04,06",
+      "acceptance": "Model contract, error matrix, budget, mock test plan; model and quota remain unverified until authorized testing.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A04",
+      "role": "04",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "01,06,07",
+      "acceptance": "File map, runtime/data flow, reproducible failure evidence, recovery and integration test plan.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A05",
+      "role": "05",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "06; owner for usability; 04 for API",
+      "acceptance": "Navigation map, state matrix and mobile acceptance tests; keep PR #150 separate.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A06",
+      "role": "06",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "01,07 for QA's own deliverables",
+      "acceptance": "PASS/FAIL/BLOCKED per gate, findings and evidence references; no approval without verification.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-A07",
+      "role": "07",
+      "status": "BLOCKED",
+      "depends": [
+        "P00-DOCS",
+        "P00-PILOT"
+      ],
+      "scope": "Read-only audit at pinned EBA/BYBE refs",
+      "reviewers": "04,06",
+      "acceptance": "Reproducible build/test and operational recovery plan, provenance and explicit blockers.",
+      "blocker": "Pilot and owner acceptance pending"
+    },
+    {
+      "id": "P01-INTEGRATE",
+      "role": "01",
+      "status": "BLOCKED",
+      "depends": [
+        "P01-A01",
+        "P01-A02",
+        "P01-A03",
+        "P01-A04",
+        "P01-A05",
+        "P01-A06",
+        "P01-A07"
+      ],
+      "scope": "Consolidated read-only findings",
+      "acceptance": "Seven reports, independent review evidence, no code changes"
+    },
+    {
+      "id": "P02",
+      "role": "01",
+      "status": "BLOCKED",
+      "depends": [
+        "P01-INTEGRATE"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P03",
+      "role": "04",
+      "status": "BLOCKED",
+      "depends": [
+        "P02"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P04",
+      "role": "04",
+      "status": "BLOCKED",
+      "depends": [
+        "P03"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P05",
+      "role": "03",
+      "status": "BLOCKED",
+      "depends": [
+        "P04"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P06",
+      "role": "02",
+      "status": "BLOCKED",
+      "depends": [
+        "P05"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P07",
+      "role": "04",
+      "status": "BLOCKED",
+      "depends": [
+        "P06"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P08",
+      "role": "05",
+      "status": "BLOCKED",
+      "depends": [
+        "P07"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P09",
+      "role": "06",
+      "status": "BLOCKED",
+      "depends": [
+        "P08"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P10",
+      "role": "07",
+      "status": "BLOCKED",
+      "depends": [
+        "P09"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    },
+    {
+      "id": "P11",
+      "role": "01",
+      "status": "BLOCKED",
+      "depends": [
+        "P10"
+      ],
+      "scope": "Future; require owner-approved task decomposition",
+      "acceptance": "See MASTER_PLAN; exact evidence required"
+    }
+  ]
+}
