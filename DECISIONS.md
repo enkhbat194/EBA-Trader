@@ -260,3 +260,7 @@ The fixed-window exhaustion thresholds `0.01` and `0.03` produced zero trades. T
 
 ### Status
 Accepted after exact Linode absorption/exhaustion proof batch `abl_c9bf89e7fb1dd4971345d87d`.
+
+## 2026-12-11 — simple Mongolian navigation / offline status (draft)
+
+Accepted operator direction: five primary tabs, history within trades, research from settings, Mongolian-first UI. Until a model is integrated the analysis tab must not be described as an AI decision engine. Distinguish unavailable server state from stopped trading; preserve existing controls, API boundaries and scientific locks. Draft implementation only; no deployment authorized.

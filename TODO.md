@@ -148,3 +148,10 @@ This is a **separate future campaign**, not a retrofit into the frozen 128-candi
 ## Handoff rule
 
 At meaningful session end, record exact commits, CI/production proof, risks and next action. Never convert code readiness, production plumbing, a discovery leaderboard, reused evidence, a completed D0 dataset or a D0 survivor into a verified-profitability claim.
+
+## NEXT — simple operator UI (2026-12-11 draft)
+
+- [ ] Verify five-tab navigation and offline/recovery behavior on iPhone and Windows.
+- [ ] Establish current backend health; do not infer deployment from cached UI.
+- [ ] Complete Mongolian localization and simplified paper controls using authoritative server state.
+- [ ] Separately evaluate a paper-only NVIDIA analysis adapter; do not alter frozen research or live gates.

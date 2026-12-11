@@ -79,8 +79,19 @@
     grid.insertAdjacentElement('afterend', card);
   }
 
+  function renderHomeConnection(available) {
+    const home = document.querySelector('[data-screen="home"]');
+    const message = byId('homeRunnerStatus');
+    if (home) home.dataset.runnerState = available ? 'reachable' : 'unreachable';
+    if (message) {
+      const next = available ? 'Серверийн төлөв хүлээн авлаа.' : 'Сервертэй холбогдохгүй байна. Мэдээлэл баталгаажаагүй. Арилжаа ажиллаж байгаа эсэх тодорхойгүй.';
+      if (message.textContent !== next) message.textContent = next;
+    }
+  }
+
   function render(status) {
     latestStatus = status;
+    renderHomeConnection(true);
     const health = fastHealth(status);
     const state = byId('scannerHeartbeatState');
     const fastState = status?.fastState || {};
@@ -241,13 +252,20 @@
       }
       render(status);
     } catch (error) {
+      // Never repaint a previous successful snapshot after a transport failure.
+      latestStatus = null;
+      renderHomeConnection(false);
+      for (const id of ['scannerHeartbeatDecision', 'scannerHeartbeatLast', 'scannerHeartbeatNext', 'scannerHeartbeatInterval']) {
+        const field = byId(id);
+        if (field) { field.textContent = '—'; field.className = ''; }
+      }
       const state = byId('scannerHeartbeatState');
       if (state) {
         state.textContent = 'ERROR';
         state.className = 'pill demo';
       }
       if (byId('scannerHeartbeatDetail')) {
-        byId('scannerHeartbeatDetail').textContent = error.message || 'Runner heartbeat unavailable';
+        byId('scannerHeartbeatDetail').textContent = 'Серверийн төлөвийг баталгаажуулж чадсангүй.';
       }
     }
   }

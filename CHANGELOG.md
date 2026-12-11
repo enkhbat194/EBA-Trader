@@ -177,3 +177,9 @@
 - PR #34: deterministic one-control-to-many-treatment ablation orchestration.
 - PR #35: verified USD-M candle + order-flow feature-dataset workflow; merge `178611f535e95d61747a726b73cf7346f94358e4`.
 - PR #36: encrypted one-time Binance Demo credential persistence; merge `06248eb9c901b44ca0a91ccd96bd15d23e156c9a`.
+
+## 2026-12-11 — draft operator UI
+
+- Five primary Mongolian navigation labels; history/research remain reachable via their parent pages.
+- Home metrics hidden while runner response is unknown/unreachable; clear stale heartbeat on transport errors.
+- No new trading authority or AI provider integration; runtime and mobile validation pending.

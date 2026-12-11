@@ -199,3 +199,7 @@ These inputs may **not** be retrofitted post-hoc into the frozen 128-candidate c
 ## Continuity protocol
 
 New sessions read `AGENTS.md`, this file, `ARCHITECTURE.md`, `DECISIONS.md`, `TODO.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`, `BACKTEST_PROTOCOL.md`, `STRATEGY_SPEC.md`, `docs/SFV2_NEXT_D0_PRODUCTION_MATERIALIZATION_2026-09-04.md` and current SFv2 design/result documents, then query actual GitHub/production state before editing.
+
+## 2026-12-11 — simple Mongolian navigation / offline status (draft)
+
+Observed main head `4c5724d897344a16f5277d469011f89611d55ab3` (PR #149) supersedes older checkpoint prose. Exact-head runtime CI 34007250384 passed; public smoke 34007250422 and next-D0 proof 34007250459 failed. The operator's cached PWA shows runner/API unreachable. Production health, deployment and receipt completion are not verified. Preserve all research locks. Draft UI scope: five primary tabs, accessible history/research subpages, explicit unavailable runner status and no stale Home metric display on heartbeat failure. No execution, risk, server or research changes. Tests added; CI and mobile verification pending. Full localization, local Windows packaging and NVIDIA integration are separate tasks.

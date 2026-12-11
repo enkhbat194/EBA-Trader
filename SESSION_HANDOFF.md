@@ -192,3 +192,7 @@ Any such future campaign must freeze data/provenance, universe, mechanisms and s
 ## Files to read on continuation
 
 `AGENTS.md`, `PROJECT_STATE.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `TODO.md`, `CHANGELOG.md`, this file, `BACKTEST_PROTOCOL.md`, `STRATEGY_SPEC.md`, `docs/SFV2_NEXT_D0_PRODUCTION_MATERIALIZATION_2026-09-04.md` and current SFv2 design/result documents, then actual GitHub/production state.
+
+## 2026-12-11 — simple Mongolian navigation / offline status (draft)
+
+Latest observed main `4c5724d897344a16f5277d469011f89611d55ab3`; no open PR before this work. Runtime check 34007250384 PASS; public smoke 34007250422 and next-D0 progress proof 34007250459 FAIL. This draft changes web/index.html, web/app.js, web/app.css, web/scanner_heartbeat.js and adds tests/test_simple_operator_ui.py, with continuity updates. It does not fix server connectivity or implement AI. Next exact task: run lint/contract tests, verify mobile navigation and offline->online recovery against a running backend; diagnose public connectivity before any merge/deploy. Keep all real-money and research gates closed. No verified profitable strategy.
