@@ -8,8 +8,8 @@
 |---|---|---|---|
 | COORD-F01-F03-A04 | 04 Backend | ЗАДАРГАА ИРСЭН; A06 хяналтад | Ledger атомар бичилт ба restart/replay; arrival/event freshness; эх мөр, хүлээгдэх үр дүн, тестийн санал тусдаа. |
 | COORD-F02-F08-A07 | 07 DevOps | ЗАДАРГАА ИРСЭН; A06 хяналтад | Яг SHA-ийн CI нотолгоо, шалтгаан тодорхойгүй бол UNKNOWN; smoke, rollback/restore ба offline Windows-ийн хүлээн авах шалгуур. |
-| COORD-VERIFY-A06 | 06 Risk QA | ИЛГЭЭСЭН, хариу хүлээж байна | Ажиллуулсан ба санал болгосон тестийг ялгаж, release/real-trading хаалтыг баримтаар шалгах. |
-| COORD-INTEGRATE-A01 | 01 Архитектур | 04/07-ийн нотолгоо ба 06-ийн хяналтыг хүлээнэ | Зөрчил, хамаарал, дараагийн багцыг нэгтгэх. |
+| COORD-VERIFY-A06 | 06 Risk QA | ДИЗАЙНЫ ХЯНАЛТ ДУУССАН; release/128 VETO | Ажиллуулсан ба санал болгосон тестийг ялгаж, release/real-trading хаалтыг баримтаар шалгах. |
+| COORD-INTEGRATE-A01 | 01 Архитектур | ИЛГЭЭСЭН, хариу хүлээж байна | Зөрчил, хамаарал, дараагийн багцыг нэгтгэх. |
 | COORD-PROVENANCE-A02 / AI-A03 / UI-A05 | 02, 03, 05 | 04-ийн баттай үр дүн хүлээнэ | Судалгааны баримт, зөвлөх AI, UI төлөвийг тус тусад нь боловсруулах; судалгааны эрхийг нээхгүй. |
 
 READY, дахин ажигласан хуучин тайлан, илгээх оролдлогыг гүйцэтгэл гэж тооцохгүй. Дараагийн шинэчлэлтэд зөвхөн үнэхээр очсон даалгавар, баталгаажсан хариу, нотолгоо эсвэл шинэ саадыг бүртгэнэ.
@@ -25,4 +25,9 @@ READY, дахин ажигласан хуучин тайлан, илгээх о�
 
 - A04 reply ID `f338f70c-73b1-4c0c-af52-a016b18fd793`: нэг transaction ба тогтвортой operation ID, startup reconciliation, additive migration; freshness clocks тусдаа, 1m/5m gap/duplicate, state contract холбох санал. 6 acceptance case **NOT RUN**. `persistence.py` L42–52,92–143; `persistent_momentum.py` L84–99,137–204,267–321; `data_health.py` L29–87; `momentum_engine.py` L121–175,446–504.
 - A07 reply ID `a6e0bbef-8782-4805-81db-c3c0dd91453f`: [runtime tests PASS](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250384), [external smoke FAIL](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250422), [strict inspect FAIL](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250459). Түүхэн CI-г одоогийн production гэж тооцохгүй. Exact SHA smoke, offline цэвэр Windows, artifact/schema/ledger rollback-ийн шалгуур санал болгосон. F02 BLOCKED, F08 UNKNOWN.
-- A06-д тайлангуудыг хараат бус шалгуулахаар ажил очсон. Илгээлт: 63f864c9-73dc-478b-940e-3fee34f3799e. Нэмэх шалгуур: commit хийгдсэн ч ack өгөхөөс өмнөх тасалдал; ижил ID-д өөр агуулга; хуучин ID-гүй мөрүүдийн migration; stale үед шинэ entry ба monitoring ялгаа. A01 нэгтгэл нь A06-ын дүгнэлт хүлээнэ.
+- A06-д тайлангуудыг хараат бус шалгуулахаар ажил очсон. Илгээлт: 63f864c9-73dc-478b-940e-3fee34f3799e. Нэмэх шалгуур: commit хийгдсэн ч ack өгөхөөс өмнөх тасалдал; ижил ID-д өөр агуулга; хуучин ID-гүй мөрүүдийн migration; stale үед шинэ entry ба monitoring ялгаа. A06-ын дүгнэлт дараах мөрөнд.
+
+### Хараат бус хяналт ба нэгтгэл
+
+- A06 тайлан `c992b955-a400-4d13-b7e3-dda0cdb878d1`: A04/A07-ийн загварыг нөхцөлтэй дэмжив. Commit болсон ч ack очоогүй үе, ижил ID-д өөр агуулга, ID-гүй legacy мөрийн дахин ажиллуулах аюулгүй migration, stale үед шинэ entry-г хориглох ч monitoring үргэлжлэх зэрэг шалгуурыг нэмж баталгаажуулах шаардлагатай. **Шинэ тест 0; release ба 128-ын үнэлгээний VETO хэвээр.** Production, Windows, rollback, хоригийн бодит хэрэгжилт UNKNOWN.
+- A01 нэгтгэлийн заавар очсон: chat `6b1c7581-d87c-83e8-9a26-65123945bdba`, илгээлт `a5829609-44d8-45e8-8090-b41e8e7ea2bd`. Дараагийн gate: `COORD-INTEGRATE-A01-REPORT`-ыг шалгаад, 02/03/05-д нэг нэг тодорхой docs-only ажил өгөх. Давхар илгээхгүй.
