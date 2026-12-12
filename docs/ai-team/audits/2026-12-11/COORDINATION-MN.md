@@ -106,3 +106,10 @@ READY, дахин ажигласан хуучин тайлан, илгээх о�
 - F01 локал `35fd10d49ad041ee2c8e81a3ac063d954e43e974`-г GitHub commit API-аар авахад 422, commit олдсонгүй. Patch SHA-256 `8a6259fd8497fddf032830995bbb31981ffb6eef7bc5462bc1a7b87ec4e935ea`-тай файл Library/чатны хайлтаар олдоогүй. Өмнөх 20/20 нь тайлагнасан тусгаарласан үр дүн; main-д нэвтэрсэн, эсвэл одоо дахин ажилласан тест биш. Эх файлыг сэргээж чадахгүй бол main-аас шинээр хэрэгжүүлж, шинэ SHA, шинэ тестээр батлах шаардлагатай.
 - Дараалал: (1) эх код ба хамаарлын зураглал, F01 patch сэргээх/шинэ тусгаарласан засвар; (2) runtime/HTTPS бодит нотолгоо, freshness ба recovery; (3) #150-ийг одоо байгаа API гэрээтэй тулгаж UI цөөлөх, худал SAFE/0 үзүүлэхгүй; (4) regression ба release-ийн нотолгоо. UI-д ховор хэрэглэгдэх судалгааг дэд хэсэгт хадгална; backend хамгаалалт, immutable evidence, судалгааны өгөгдлийг шууд устгахгүй.
 - Шинэ тест, програмын код, merge/deploy, server mutation, 128 evaluation, бодит арилжаа энэ бүртгэлийн шинэчлэлтээр хийгдээгүй. Release/128/live хаалттай. Production алдааны шалтгаан UNKNOWN.
+
+
+## MAIN-F01-REIMPLEMENT — 2026-12-12
+
+- F01 шинэ хэрэгжүүлэлт: [draft PR #151](https://github.com/enkhbat194/EBA-Trader/pull/151), head `286091625a3c63d82dbb580433a0c73e9c099c03`, base `4c5724d897344a16f5277d469011f89611d55ab3`. Atomic API, OPEN/MARK/CLOSE интеграц, operation receipt, session duplicate guard, optimistic event revision, in-memory reconciliation, шинэ regression cases. Өмнөх 20/20-ын commit биш.
+- 9 файл өөрчлөгдсөн: persistence.py, persistent_momentum.py, test_atomic_momentum_ledger.py, test_persistent_momentum.py ба 5 continuity файл. GitHub CI эхэлсэн: runtime 48943391915, hygiene 48943391964, progress proof 48943391956, bundle 48943391929, continuity 48943392025. Анхны ажиглалтаар бүгд IN_PROGRESS; шинэ тестийн PASS батлагдаагүй. Локал орчноос GitHub clone хийхэд DNS хандалтгүй.
+- Дараагийн gate: exact-head CI-ийн үр дүн, хөндлөн review, бусад ledger бичигч ба олон процессын recovery/latency шалгалт. F03 freshness, production, UI #150, release болон 128 evaluation дуусаагүй. Main-д merge, deploy, бодит арилжаа хийгээгүй.
