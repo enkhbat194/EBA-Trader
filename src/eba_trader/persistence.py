@@ -232,7 +232,10 @@ class TradeLedger:
                 if "entrySignal" in previous:
                     record = replace(
                         record,
-                        metadata={**(record.metadata or {}), "entrySignal": previous["entrySignal"]},
+                        metadata={
+                            **(record.metadata or {}),
+                            "entrySignal": previous["entrySignal"],
+                        },
                     )
             self._write_position(connection, record)
             cursor = connection.execute(
@@ -263,6 +266,23 @@ class TradeLedger:
                 ),
             )
             return int(cursor.lastrowid)
+
+    def momentum_snapshot(self, session_key: str) -> list[dict[str, Any]]:
+        """Read positions and event revisions from a single SQLite snapshot."""
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT p.*, (SELECT COALESCE(MAX(e.id), 0) FROM events e
+                    WHERE e.position_id=p.position_id) AS event_revision
+                FROM positions p WHERE p.strategy='FAST_MOMENTUM'
+                AND CASE WHEN json_valid(p.metadata_json)
+                    THEN json_extract(p.metadata_json, '$.sessionKey') = ?
+                    ELSE 0 END
+                ORDER BY COALESCE(p.opened_at, p.updated_at) DESC, p.position_id
+                """,
+                (session_key,),
+            ).fetchall()
+        return [self._row_to_position(row) for row in rows]
 
     def list_positions(self, status: str | None = None) -> list[dict[str, Any]]:
         query = "SELECT * FROM positions"
