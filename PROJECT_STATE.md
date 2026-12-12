@@ -199,3 +199,8 @@ These inputs may **not** be retrofitted post-hoc into the frozen 128-candidate c
 ## Continuity protocol
 
 New sessions read `AGENTS.md`, this file, `ARCHITECTURE.md`, `DECISIONS.md`, `TODO.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`, `BACKTEST_PROTOCOL.md`, `STRATEGY_SPEC.md`, `docs/SFV2_NEXT_D0_PRODUCTION_MATERIALIZATION_2026-09-04.md` and current SFv2 design/result documents, then query actual GitHub/production state before editing.
+
+
+## 2026-12-12 — MAIN F01 atomic ledger foundation (draft)
+
+Additive paper-only ledger transaction API and focused regression tests. Position, event and operation receipt share BEGIN IMMEDIATE; duplicate/ambiguous open and stale revision fail closed. Fast Momentum OPEN/MARK/CLOSE now use the atomic API; session restoration reads position and event revision together, and conflicting writes discard uncommitted memory state. Regression cases added. Exact-head tests, freshness F03, other ledger writers, independent review and production proof remain pending. No deployment, research evaluation or live execution authorized. Previous local F01 patch unavailable; this is a new implementation, not the earlier 20/20 result.

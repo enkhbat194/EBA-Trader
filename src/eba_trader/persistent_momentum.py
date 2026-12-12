@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,7 @@ from .momentum_engine import (
     MomentumPosition,
     MomentumTrade,
 )
-from .persistence import DEFAULT_DB_PATH, PositionRecord, TradeLedger
+from .persistence import DEFAULT_DB_PATH, LedgerConflict, PositionRecord, TradeLedger
 from .providers import CredentialEnvelope
 
 STRATEGY_NAME = "FAST_MOMENTUM"
@@ -64,7 +65,8 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
     ) -> None:
         super().__init__(margin_usd=margin_usd, max_risk_usd=max_risk_usd)
         self._ledger = ledger
-        self._restored_sessions: set[str] = set()
+        self._lock = threading.RLock()
+        self._revisions: dict[str, int] = {}
 
     def step(
         self,
@@ -74,21 +76,19 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
         allow_entry: bool = True,
         now_ms: int | None = None,
     ) -> dict[str, Any]:
-        self._restore_session(session_key)
-        state = super().step(
-            session_key,
-            credentials,
-            allow_entry=allow_entry,
-            now_ms=now_ms,
-        )
-        if state.get("event") == "MOMENTUM_MARK":
-            with self._lock:
-                position = self._positions.get(session_key)
-                if position is not None:
-                    self._persist_open_position(session_key, position)
-                    self._ledger.append_event(
-                        "FAST_MOMENTUM_MARK",
-                        position_id=position.position_id,
+        # Serialize the parent engine and persistence within this instance.
+        # SQLite revisions independently protect against other instances.
+        with self._lock:
+            self._restore_session(session_key)
+            try:
+                state = super().step(
+                    session_key, credentials, allow_entry=allow_entry, now_ms=now_ms,
+                )
+                if state.get("event") == "MOMENTUM_MARK":
+                    position = self._positions[session_key]
+                    self._persist_open_position(
+                        session_key, position,
+                        event_type="FAST_MOMENTUM_MARK",
                         payload={
                             "sessionKey": session_key,
                             "markPrice": position.mark_price,
@@ -96,11 +96,20 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
                             "netPnlUsd": position.unrealized_net_usd,
                         },
                     )
-        return state
+                return state
+            except LedgerConflict:
+                self._restore_session(session_key)
+                return self._state_locked(
+                    session_key, event="NO_ACTION", reason="LEDGER_CONFLICT",
+                )
+            except Exception:
+                self._restore_session(session_key)
+                raise
 
     def state(self, session_key: str) -> dict[str, Any]:
-        self._restore_session(session_key)
-        return super().state(session_key)
+        with self._lock:
+            self._restore_session(session_key)
+            return super().state(session_key)
 
     def close(
         self,
@@ -110,13 +119,25 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
         reason: str = "MANUAL_MOMENTUM_CLOSE",
         now_ms: int | None = None,
     ) -> dict[str, Any]:
-        self._restore_session(session_key)
-        return super().close(
-            session_key,
-            credentials,
-            reason=reason,
-            now_ms=now_ms,
-        )
+        with self._lock:
+            self._restore_session(session_key)
+            try:
+                return super().close(
+                    session_key, credentials, reason=reason, now_ms=now_ms,
+                )
+            except LedgerConflict:
+                self._restore_session(session_key)
+                return self._state_locked(
+                    session_key, event="NO_ACTION", reason="LEDGER_CONFLICT",
+                )
+            except Exception:
+                self._restore_session(session_key)
+                raise
+
+    def markers(self, session_key: str) -> list[dict[str, Any]]:
+        with self._lock:
+            self._restore_session(session_key)
+            return super().markers(session_key)
 
     def _open_locked(
         self,
@@ -137,23 +158,29 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
         )
         if opened:
             position = self._positions[session_key]
-            self._persist_open_position(session_key, position, signal=signal)
-            self._ledger.append_event(
-                "FAST_MOMENTUM_OPEN",
-                position_id=position.position_id,
-                payload={
-                    "sessionKey": session_key,
-                    "side": position.side,
-                    "entryPrice": position.entry_price,
-                    "takeProfit": position.take_profit_price,
-                    "stopLoss": position.stop_price,
-                    "marginUsd": position.margin_usd,
-                    "notionalUsd": position.notional_usd,
-                    "effectiveLeverage": position.effective_leverage,
-                    "score": position.score,
-                    "signal": dict(signal),
-                },
-            )
+            try:
+                self._persist_open_position(
+                    session_key, position,
+                    event_type="FAST_MOMENTUM_OPEN", signal=signal,
+                    payload={
+                        "sessionKey": session_key,
+                        "side": position.side,
+                        "entryPrice": position.entry_price,
+                        "takeProfit": position.take_profit_price,
+                        "stopLoss": position.stop_price,
+                        "marginUsd": position.margin_usd,
+                        "notionalUsd": position.notional_usd,
+                        "effectiveLeverage": position.effective_leverage,
+                        "score": position.score,
+                        "signal": dict(signal),
+                    },
+                )
+            except LedgerConflict:
+                self._restore_session(session_key)
+                return False, "LEDGER_CONFLICT"
+            except Exception:
+                self._restore_session(session_key)
+                raise
         return opened, reason
 
     def _close_locked(
@@ -165,75 +192,81 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
         reason: str,
     ) -> None:
         super()._close_locked(session_key, position, exit_price, now_ms, reason)
-        self._ledger.upsert_position(
-            PositionRecord(
-                position_id=position.position_id,
-                symbol=position.symbol,
-                side=position.side,
-                status="CLOSED",
-                entry_price=position.entry_price,
-                quantity=position.quantity,
-                leverage=position.effective_leverage,
-                take_profit=position.take_profit_price,
-                stop_loss=position.stop_price,
-                opened_at=_iso_from_ms(position.entry_time_ms),
-                closed_at=_iso_from_ms(now_ms),
-                exit_price=exit_price,
-                realized_pnl=position.unrealized_net_usd,
-                strategy=STRATEGY_NAME,
-                metadata=self._metadata_for_position(
-                    session_key,
-                    position,
-                    exit_reason=reason,
-                    exit_time_ms=now_ms,
-                ),
-            )
-        )
-        self._ledger.append_event(
-            "FAST_MOMENTUM_CLOSE",
+        record = PositionRecord(
             position_id=position.position_id,
-            payload={
-                "sessionKey": session_key,
-                "exitReason": reason,
-                "exitPrice": exit_price,
-                "grossPnlUsd": position.unrealized_gross_usd,
-                "netPnlUsd": position.unrealized_net_usd,
-                "entryFeeUsd": position.entry_fee_usd,
-                "exitFeeUsd": position.exit_fee_usd,
-            },
+            symbol=position.symbol,
+            side=position.side,
+            status="CLOSED",
+            entry_price=position.entry_price,
+            quantity=position.quantity,
+            leverage=position.effective_leverage,
+            take_profit=position.take_profit_price,
+            stop_loss=position.stop_price,
+            opened_at=_iso_from_ms(position.entry_time_ms),
+            closed_at=_iso_from_ms(now_ms),
+            exit_price=exit_price,
+            realized_pnl=position.unrealized_net_usd,
+            strategy=STRATEGY_NAME,
+            metadata=self._metadata_for_position(
+                session_key, position, exit_reason=reason, exit_time_ms=now_ms,
+            ),
         )
+        revision = self._revisions.get(session_key)
+        try:
+            self._ledger.write_momentum_transition(
+                record, "FAST_MOMENTUM_CLOSE",
+                operation_id=f"close:{position.position_id}:{revision}",
+                expected_event_id=revision,
+                payload={
+                    "sessionKey": session_key,
+                    "exitReason": reason,
+                    "exitPrice": exit_price,
+                    "grossPnlUsd": position.unrealized_gross_usd,
+                    "netPnlUsd": position.unrealized_net_usd,
+                    "entryFeeUsd": position.entry_fee_usd,
+                    "exitFeeUsd": position.exit_fee_usd,
+                },
+            )
+        except Exception:
+            self._restore_session(session_key)
+            raise
+        self._revisions.pop(session_key, None)
 
     def _persist_open_position(
         self,
         session_key: str,
         position: MomentumPosition,
         *,
+        event_type: str,
+        payload: dict[str, Any],
         signal: dict[str, Any] | None = None,
     ) -> None:
         metadata = self._metadata_for_position(session_key, position)
         if signal is not None:
             metadata["entrySignal"] = dict(signal)
-        else:
-            previous = self._ledger.get_position(position.position_id)
-            if previous and isinstance(previous.get("metadata"), dict):
-                entry_signal = previous["metadata"].get("entrySignal")
-                if entry_signal is not None:
-                    metadata["entrySignal"] = entry_signal
-        self._ledger.upsert_position(
-            PositionRecord(
-                position_id=position.position_id,
-                symbol=position.symbol,
-                side=position.side,
-                status="OPEN",
-                entry_price=position.entry_price,
-                quantity=position.quantity,
-                leverage=position.effective_leverage,
-                take_profit=position.take_profit_price,
-                stop_loss=position.stop_price,
-                opened_at=_iso_from_ms(position.entry_time_ms),
-                strategy=STRATEGY_NAME,
-                metadata=metadata,
-            )
+        record = PositionRecord(
+            position_id=position.position_id,
+            symbol=position.symbol,
+            side=position.side,
+            status="OPEN",
+            entry_price=position.entry_price,
+            quantity=position.quantity,
+            leverage=position.effective_leverage,
+            take_profit=position.take_profit_price,
+            stop_loss=position.stop_price,
+            opened_at=_iso_from_ms(position.entry_time_ms),
+            strategy=STRATEGY_NAME,
+            metadata=metadata,
+        )
+        opening = event_type == "FAST_MOMENTUM_OPEN"
+        revision = None if opening else self._revisions.get(session_key)
+        operation_id = (
+            f"open:{position.position_id}" if opening
+            else f"mark:{position.position_id}:{revision}"
+        )
+        self._revisions[session_key] = self._ledger.write_momentum_transition(
+            record, event_type, operation_id=operation_id,
+            payload=payload, expected_event_id=revision,
         )
 
     @staticmethod
@@ -266,17 +299,14 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
 
     def _restore_session(self, session_key: str) -> None:
         with self._lock:
-            if session_key in self._restored_sessions:
-                return
-            self._restored_sessions.add(session_key)
-
-            rows = [
-                row
-                for row in self._ledger.list_positions()
-                if row.get("strategy") == STRATEGY_NAME
-                and isinstance(row.get("metadata"), dict)
-                and row["metadata"].get("sessionKey") == session_key
-            ]
+            # Discard in-memory mutations before reading the committed source of truth.
+            self._positions.pop(session_key, None)
+            self._history.pop(session_key, None)
+            self._markers.pop(session_key, None)
+            self._revisions.pop(session_key, None)
+            rows = self._ledger.momentum_snapshot(session_key)
+            if sum(row["status"] == "OPEN" for row in rows) > 1:
+                raise LedgerConflict("multiple legacy open positions require reconciliation")
 
             history: list[MomentumTrade] = []
             open_position: MomentumPosition | None = None
@@ -298,6 +328,7 @@ class PersistentMomentumPaperEngine(MomentumPaperEngine):
                 )
 
                 if row.get("status") == "OPEN" and open_position is None:
+                    self._revisions[session_key] = int(row["event_revision"])
                     open_position = MomentumPosition(
                         position_id=str(row["position_id"]),
                         symbol=str(row["symbol"]),
