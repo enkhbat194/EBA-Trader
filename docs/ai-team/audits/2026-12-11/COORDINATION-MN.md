@@ -6,9 +6,9 @@
 
 | Ажлын ID | Эзэн | Төлөв | Хүлээн авах шалгуур |
 |---|---|---|---|
-| COORD-F01-F03-A04 | 04 Backend | ИЛГЭЭСЭН; тайлан хүлээж байна | Ledger атомар бичилт ба restart/replay; arrival/event freshness; эх мөр, хүлээгдэх үр дүн, тестийн санал тусдаа. |
-| COORD-F02-F08-A07 | 07 DevOps | ИЛГЭЭСЭН; тайлан хүлээж байна | Яг SHA-ийн CI нотолгоо, шалтгаан тодорхойгүй бол UNKNOWN; smoke, rollback/restore ба offline Windows-ийн хүлээн авах шалгуур. |
-| COORD-VERIFY-A06 | 06 Risk QA | Дээрх хоёрын тайлан хүлээнэ | Ажиллуулсан ба санал болгосон тестийг ялгаж, release/real-trading хаалтыг баримтаар шалгах. |
+| COORD-F01-F03-A04 | 04 Backend | ЗАДАРГАА ИРСЭН; A06 хяналтад | Ledger атомар бичилт ба restart/replay; arrival/event freshness; эх мөр, хүлээгдэх үр дүн, тестийн санал тусдаа. |
+| COORD-F02-F08-A07 | 07 DevOps | ЗАДАРГАА ИРСЭН; A06 хяналтад | Яг SHA-ийн CI нотолгоо, шалтгаан тодорхойгүй бол UNKNOWN; smoke, rollback/restore ба offline Windows-ийн хүлээн авах шалгуур. |
+| COORD-VERIFY-A06 | 06 Risk QA | ИЛГЭЭСЭН, хариу хүлээж байна | Ажиллуулсан ба санал болгосон тестийг ялгаж, release/real-trading хаалтыг баримтаар шалгах. |
 | COORD-INTEGRATE-A01 | 01 Архитектур | 04/07-ийн нотолгоо ба 06-ийн хяналтыг хүлээнэ | Зөрчил, хамаарал, дараагийн багцыг нэгтгэх. |
 | COORD-PROVENANCE-A02 / AI-A03 / UI-A05 | 02, 03, 05 | 04-ийн баттай үр дүн хүлээнэ | Судалгааны баримт, зөвлөх AI, UI төлөвийг тус тусад нь боловсруулах; судалгааны эрхийг нээхгүй. |
 
@@ -20,3 +20,9 @@ READY, дахин ажигласан хуучин тайлан, илгээх о�
 - 04: `6b1c75cc-2c98-83ee-a970-1bcf21814be9` · илгээлтийн ID: d2a043bb-1cfa-4bae-8392-fab3bfc189f8.
 - 07: `6b1c75e9-56c0-83ec-a12d-ab544530bfc8` · илгээлтийн ID: 0b49bc1b-510b-44ca-b2ca-d6bd837bbe5b.
 - Дараагийн алхам: `COORD-F01-F03-A04-REPORT`, `COORD-F02-F08-A07-REPORT`-ыг эхтэй тулган, A06-д хяналт, A01-д нэгтгэл. Энэ мөрөөр тест, кодын өөрчлөлт, production ажил батлаагүй.
+
+### Эхний хоёр тайлан — ирсэн
+
+- A04 reply ID `f338f70c-73b1-4c0c-af52-a016b18fd793`: нэг transaction ба тогтвортой operation ID, startup reconciliation, additive migration; freshness clocks тусдаа, 1m/5m gap/duplicate, state contract холбох санал. 6 acceptance case **NOT RUN**. `persistence.py` L42–52,92–143; `persistent_momentum.py` L84–99,137–204,267–321; `data_health.py` L29–87; `momentum_engine.py` L121–175,446–504.
+- A07 reply ID `a6e0bbef-8782-4805-81db-c3c0dd91453f`: [runtime tests PASS](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250384), [external smoke FAIL](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250422), [strict inspect FAIL](https://github.com/enkhbat194/EBA-Trader/actions/runs/34007250459). Түүхэн CI-г одоогийн production гэж тооцохгүй. Exact SHA smoke, offline цэвэр Windows, artifact/schema/ledger rollback-ийн шалгуур санал болгосон. F02 BLOCKED, F08 UNKNOWN.
+- A06-д тайлангуудыг хараат бус шалгуулахаар ажил очсон. Илгээлт: 63f864c9-73dc-478b-940e-3fee34f3799e. Нэмэх шалгуур: commit хийгдсэн ч ack өгөхөөс өмнөх тасалдал; ижил ID-д өөр агуулга; хуучин ID-гүй мөрүүдийн migration; stale үед шинэ entry ба monitoring ялгаа. A01 нэгтгэл нь A06-ын дүгнэлт хүлээнэ.
