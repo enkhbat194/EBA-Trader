@@ -148,3 +148,8 @@ This is a **separate future campaign**, not a retrofit into the frozen 128-candi
 ## Handoff rule
 
 At meaningful session end, record exact commits, CI/production proof, risks and next action. Never convert code readiness, production plumbing, a discovery leaderboard, reused evidence, a completed D0 dataset or a D0 survivor into a verified-profitability claim.
+
+
+## 2026-12-12 — MAIN F01 atomic ledger foundation (draft)
+
+Additive paper-only ledger transaction API and focused regression tests. Position, event and operation receipt share BEGIN IMMEDIATE; duplicate/ambiguous open and stale revision fail closed. Existing Fast Momentum caller remains unchanged in this foundation commit: integration, consistent revision observation, engine recovery, full tests and production proof are still required. No deployment, research evaluation or live execution authorized. Previous local F01 patch unavailable; this is a new implementation, not the earlier 20/20 result.

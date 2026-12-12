@@ -260,3 +260,8 @@ The fixed-window exhaustion thresholds `0.01` and `0.03` produced zero trades. T
 
 ### Status
 Accepted after exact Linode absorption/exhaustion proof batch `abl_c9bf89e7fb1dd4971345d87d`.
+
+
+## 2026-12-12 — MAIN F01 atomic ledger foundation (draft)
+
+Additive paper-only ledger transaction API and focused regression tests. Position, event and operation receipt share BEGIN IMMEDIATE; duplicate/ambiguous open and stale revision fail closed. Existing Fast Momentum caller remains unchanged in this foundation commit: integration, consistent revision observation, engine recovery, full tests and production proof are still required. No deployment, research evaluation or live execution authorized. Previous local F01 patch unavailable; this is a new implementation, not the earlier 20/20 result.
